@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinançasFácil — Gestão Financeira Pessoal</title>
+  <meta name="description" content="Miniapp web gratuito de gestão financeira pessoal para controlar receitas, despesas, categorias e metas mensais.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('financas_facil_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts.
+    }
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-title">FinançasFácil</span>
+          <span class="brand-subtitle">Controle pessoal</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="month-switcher" role="group" aria-label="Selecionar mês de referência">
+          <button type="button" id="prev-month-btn" class="btn btn-icon" aria-label="Mês anterior" title="Mês anterior">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <label for="month-picker" class="visually-hidden">Mês de referência</label>
+          <input type="month" id="month-picker" name="month-picker" class="month-input">
+          <button type="button" id="next-month-btn" class="btn btn-icon" aria-label="Próximo mês" title="Próximo mês">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <button type="button" id="theme-toggle-btn" class="btn btn-secondary" aria-label="Alternar tema de cores">
+          <span class="theme-icon-light" aria-hidden="true">☀️</span>
+          <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+          <span id="theme-label">Tema</span>
+        </button>
+
+        <button type="button" id="new-transaction-btn" class="btn btn-primary">
+          <span aria-hidden="true">+</span> Novo lançamento
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="container main-content">
+    <div class="page-intro">
+      <h1>Resumo Financeiro — <span id="current-month-label">Mês Atual</span></h1>
+      <p class="page-desc">Acompanhe suas entradas, saídas e meta mensal. Seus dados ficam salvos localmente no navegador.</p>
+    </div>
+
+    <!-- KPI Cards -->
+    <section aria-labelledby="kpi-heading" class="kpi-section">
+      <h2 id="kpi-heading" class="visually-hidden">Indicadores do mês</h2>
+      <div class="kpi-grid">
+        <article class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Saldo do Mês</span>
+            <span class="kpi-badge" id="balance-badge">Neutro</span>
+          </div>
+          <p class="kpi-value" id="kpi-balance">R$ 0,00</p>
+          <p class="kpi-meta" id="kpi-savings-rate">Taxa de economia: 0%</p>
+        </article>
+
+        <article class="card kpi-card kpi-income">
+          <div class="kpi-header">
+            <span class="kpi-label">Receitas</span>
+            <span class="kpi-icon" aria-hidden="true">▲</span>
+          </div>
+          <p class="kpi-value" id="kpi-income">R$ 0,00</p>
+          <p class="kpi-meta" id="kpi-income-count">0 lançamentos</p>
+        </article>
+
+        <article class="card kpi-card kpi-expense">
+          <div class="kpi-header">
+            <span class="kpi-label">Despesas</span>
+            <span class="kpi-icon" aria-hidden="true">▼</span>
+          </div>
+          <p class="kpi-value" id="kpi-expense">R$ 0,00</p>
+          <p class="kpi-meta" id="kpi-expense-count">0 lançamentos</p>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Meta de Gastos</span>
+            <button type="button" id="edit-budget-btn" class="btn-link">Definir meta</button>
+          </div>
+          <p class="kpi-value" id="kpi-budget">Sem meta</p>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="budget-progress-bar"></div>
+          </div>
+          <p class="kpi-meta" id="kpi-budget-status">Defina um limite mensal para acompanhar.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section aria-labelledby="charts-heading" class="charts-section">
+      <h2 id="charts-heading" class="visually-hidden">Análise visual</h2>
+      <div class="charts-grid">
+        <article class="card chart-card">
+          <div class="card-header">
+            <h3>Despesas por Categoria</h3>
+          </div>
+          <div class="donut-layout">
+            <div class="donut-container">
+              <svg id="category-donut" viewBox="0 0 200 200" width="180" height="180" role="img" aria-labelledby="donut-title">
+                <title id="donut-title">Distribuição de despesas por categoria no mês selecionado</title>
+              </svg>
+              <div class="donut-center">
+                <span class="donut-center-label">Total saídas</span>
+                <strong id="donut-total">R$ 0,00</strong>
+              </div>
+            </div>
+            <ul id="category-legend" class="category-legend" aria-label="Legenda de despesas por categoria"></ul>
+          </div>
+        </article>
+
+        <article class="card chart-card">
+          <div class="card-header">
+            <h3>Evolução (Últimos 6 meses)</h3>
+            <div class="chart-legend-inline" aria-hidden="true">
+              <span class="legend-dot income-dot"></span> Receitas
+              <span class="legend-dot expense-dot"></span> Despesas
+            </div>
+          </div>
+          <div class="bar-chart-container">
+            <svg id="history-chart" viewBox="0 0 560 210" role="img" aria-labelledby="history-title">
+              <title id="history-title">Comparativo de receitas e despesas nos últimos 6 meses</title>
+            </svg>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Transactions Table & Filters -->
+    <section aria-labelledby="transactions-heading" class="card transactions-section">
+      <div class="transactions-header">
+        <div>
+          <h2 id="transactions-heading">Lançamentos do Mês</h2>
+          <p class="section-subtitle" id="transactions-summary">0 registros exibidos</p>
+        </div>
+        <div class="utility-actions">
+          <button type="button" id="load-demo-btn" class="btn btn-secondary btn-sm">Carregar exemplo</button>
+          <button type="button" id="export-csv-btn" class="btn btn-secondary btn-sm">Exportar CSV</button>
+          <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm">Backup JSON</button>
+          <label for="import-json-input" class="btn btn-secondary btn-sm import-label">
+            Importar JSON
+            <input type="file" id="import-json-input" accept="application/json,.json" class="visually-hidden">
+          </label>
+          <button type="button" id="clear-data-btn" class="btn btn-danger-outline btn-sm">Limpar tudo</button>
+        </div>
+      </div>
+
+      <search>
+        <form id="filter-form" class="filter-bar">
+          <div class="filter-field filter-search">
+            <label for="search-input">Buscar</label>
+            <input type="search" id="search-input" name="q" placeholder="Ex.: mercado, salário, aluguel..." autocomplete="off">
+          </div>
+          <div class="filter-field">
+            <label for="type-filter">Tipo</label>
+            <select id="type-filter" name="type">
+              <option value="all">Todos</option>
+              <option value="income">Receitas</option>
+              <option value="expense">Despesas</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="category-filter">Categoria</label>
+            <select id="category-filter" name="category">
+              <option value="all">Todas</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="sort-filter">Ordenar</label>
+            <select id="sort-filter" name="sort">
+              <option value="date-desc">Mais recentes</option>
+              <option value="date-asc">Mais antigos</option>
+              <option value="amount-desc">Maior valor</option>
+              <option value="amount-asc">Menor valor</option>
+            </select>
+          </div>
+        </form>
+      </search>
+
+      <div tabindex="0" role="region" aria-labelledby="transactions-table-caption" class="table-wrapper">
+        <table id="transactions-table">
+          <caption id="transactions-table-caption" class="visually-hidden">Lista de receitas e despesas do mês selecionado</caption>
+          <thead>
+            <tr>
+              <th scope="col">Descrição</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Data</th>
+              <th scope="col">Tipo</th>
+              <th scope="col" class="col-amount">Valor</th>
+              <th scope="col" class="col-actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p class="empty-title">Nenhum lançamento encontrado neste mês.</p>
+        <p class="empty-desc">Adicione uma receita ou despesa, ou carregue dados de exemplo para explorar o painel.</p>
+        <div class="empty-actions">
+          <button type="button" id="empty-add-btn" class="btn btn-primary">+ Novo lançamento</button>
+          <button type="button" id="empty-demo-btn" class="btn btn-secondary">Carregar dados de exemplo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <p>FinançasFácil — Desenvolvido com Google Antigravity (Skill &amp; Regra personalizada). Dados armazenados localmente no seu navegador.</p>
+    </div>
+  </footer>
+
+  <!-- Live region for accessibility & toast -->
+  <div id="live-status" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Modal: Add / Edit Transaction -->
+  <dialog id="transaction-dialog" closedby="any" aria-labelledby="tx-dialog-title">
+    <div class="dialog-header">
+      <h1 id="tx-dialog-title">Novo lançamento</h1>
+      <form method="dialog">
+        <button type="submit" value="cancel" class="btn btn-icon" aria-label="Fechar janela">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <form id="transaction-form" class="dialog-form" novalidate>
+      <input type="hidden" id="tx-id" name="id">
+
+      <fieldset class="type-fieldset">
+        <legend>Tipo de lançamento <span aria-hidden="true">*</span></legend>
+        <div class="radio-group">
+          <label class="radio-pill radio-expense">
+            <input type="radio" name="type" value="expense" checked>
+            <span>▼ Despesa</span>
+          </label>
+          <label class="radio-pill radio-income">
+            <input type="radio" name="type" value="income">
+            <span>▲ Receita</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="form-field">
+        <label for="tx-description">Descrição <span aria-hidden="true">*</span></label>
+        <input type="text" id="tx-description" name="description" required maxlength="80" placeholder="Ex.: Supermercado, Salário, Energia..." autofocus aria-describedby="tx-description-err">
+        <span id="tx-description-err" class="field-error" aria-live="polite"></span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="tx-amount">Valor (R$) <span aria-hidden="true">*</span></label>
+          <input type="text" id="tx-amount" name="amount" required inputmode="decimal" placeholder="0,00" aria-describedby="tx-amount-help tx-amount-err">
+          <span id="tx-amount-help" class="field-hint">Use vírgula ou ponto para centavos.</span>
+          <span id="tx-amount-err" class="field-error" aria-live="polite"></span>
+        </div>
+
+        <div class="form-field">
+          <label for="tx-date">Data <span aria-hidden="true">*</span></label>
+          <input type="date" id="tx-date" name="date" required aria-describedby="tx-date-err">
+          <span id="tx-date-err" class="field-error" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="tx-category">Categoria <span aria-hidden="true">*</span></label>
+        <select id="tx-category" name="category" required aria-describedby="tx-category-err"></select>
+        <span id="tx-category-err" class="field-error" aria-live="polite"></span>
+      </div>
+
+      <div class="form-field">
+        <label for="tx-notes">Observação (opcional)</label>
+        <input type="text" id="tx-notes" name="notes" maxlength="120" placeholder="Detalhes adicionais...">
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="tx-cancel-btn" class="btn btn-secondary">Cancelar</button>
+        <button type="submit" id="tx-submit-btn" class="btn btn-primary">Salvar lançamento</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Monthly Budget Goal -->
+  <dialog id="budget-dialog" closedby="any" aria-labelledby="budget-dialog-title">
+    <div class="dialog-header">
+      <h1 id="budget-dialog-title">Meta de Gastos Mensal</h1>
+      <form method="dialog">
+        <button type="submit" value="cancel" class="btn btn-icon" aria-label="Fechar janela">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <form id="budget-form" class="dialog-form" novalidate>
+      <div class="form-field">
+        <label for="budget-amount">Limite mensal de despesas (R$)</label>
+        <input type="text" id="budget-amount" name="budget" inputmode="decimal" placeholder="Ex.: 3500,00" autofocus aria-describedby="budget-help budget-err">
+        <span id="budget-help" class="field-hint">Deixe em branco ou 0 para remover a meta.</span>
+        <span id="budget-err" class="field-error" aria-live="polite"></span>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="budget-cancel-btn" class="btn btn-secondary">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar meta</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Confirmation -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <h1 id="confirm-title" class="confirm-heading">Confirmar ação</h1>
+    <p id="confirm-message" class="confirm-text"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancelar</button>
+      <button type="submit" value="confirm" id="confirm-ok-btn" class="btn btn-danger">Confirmar</button>
+    </form>
+  </dialog>
+</body>
+</html>
