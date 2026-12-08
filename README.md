@@ -2,7 +2,7 @@
 
 Miniapp web gratuito, responsivo e sem dependências para controle financeiro pessoal, desenvolvido com o **Google Antigravity** utilizando **Regra personalizada** e **Skill personalizada**.
 
-> **Projeto online:** `https://SEU-USUARIO.github.io/de-olho-no-bolso/` *(atualize após ativar o GitHub Pages)*
+> **Projeto online:** [https://zanebas.github.io/De-Olho-No-Bolso/](https://zanebas.github.io/De-Olho-No-Bolso/)
 
 ---
 
@@ -56,8 +56,8 @@ Este repositório inclui customizações nativas do Google Antigravity para padr
 
 1. Clone este repositório:
    ```bash
-   git clone https://github.com/SEU-USUARIO/de-olho-no-bolso.git
-   cd de-olho-no-bolso
+   git clone https://github.com/zanebas/De-Olho-No-Bolso.git
+   cd De-Olho-No-Bolso
    ```
 2. Inicie um servidor HTTP local (ex.: Python):
    ```bash
