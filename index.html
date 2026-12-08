@@ -49,15 +49,58 @@
           </button>
         </div>
 
-        <button type="button" id="theme-toggle-btn" class="btn btn-secondary" aria-label="Alternar tema de cores">
-          <span class="theme-icon-light" aria-hidden="true">☀️</span>
-          <span class="theme-icon-dark" aria-hidden="true">🌙</span>
-          <span id="theme-label">Tema</span>
-        </button>
-
         <button type="button" id="new-transaction-btn" class="btn btn-primary">
           <span aria-hidden="true">+</span> Novo lançamento
         </button>
+
+        <button type="button" id="app-menu-btn" class="btn btn-secondary btn-icon" popovertarget="app-menu" aria-label="Abrir menu de opções" title="Menu e configurações">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" x2="20" y1="6" y2="6"/>
+            <line x1="4" x2="20" y1="12" y2="12"/>
+            <line x1="4" x2="20" y1="18" y2="18"/>
+          </svg>
+        </button>
+
+        <div id="app-menu" popover class="dropdown-menu" aria-label="Opções do aplicativo">
+          <div class="menu-section-label">Preferências</div>
+          <button type="button" id="theme-toggle-btn" class="menu-item">
+            <span class="menu-item-icon" aria-hidden="true">
+              <span class="theme-icon-light">☀️</span>
+              <span class="theme-icon-dark">🌙</span>
+            </span>
+            <span id="theme-label">Alternar tema</span>
+          </button>
+          <button type="button" id="menu-budget-btn" class="menu-item">
+            <span class="menu-item-icon" aria-hidden="true">🎯</span>
+            <span>Definir meta mensal</span>
+          </button>
+
+          <hr class="menu-divider">
+          <div class="menu-section-label">Dados e Backup</div>
+          <button type="button" id="load-demo-btn" class="menu-item">
+            <span class="menu-item-icon" aria-hidden="true">✨</span>
+            <span>Carregar dados de exemplo</span>
+          </button>
+          <button type="button" id="export-csv-btn" class="menu-item">
+            <span class="menu-item-icon" aria-hidden="true">📊</span>
+            <span>Exportar mês (CSV)</span>
+          </button>
+          <button type="button" id="export-json-btn" class="menu-item">
+            <span class="menu-item-icon" aria-hidden="true">💾</span>
+            <span>Fazer backup (JSON)</span>
+          </button>
+          <label for="import-json-input" class="menu-item">
+            <span class="menu-item-icon" aria-hidden="true">📂</span>
+            <span>Restaurar backup (JSON)</span>
+            <input type="file" id="import-json-input" accept="application/json,.json" class="visually-hidden">
+          </label>
+
+          <hr class="menu-divider">
+          <button type="button" id="clear-data-btn" class="menu-item menu-item-danger">
+            <span class="menu-item-icon" aria-hidden="true">🗑️</span>
+            <span>Limpar todos os dados</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -158,16 +201,6 @@
         <div>
           <h2 id="transactions-heading">Lançamentos do Mês</h2>
           <p class="section-subtitle" id="transactions-summary">0 registros exibidos</p>
-        </div>
-        <div class="utility-actions">
-          <button type="button" id="load-demo-btn" class="btn btn-secondary btn-sm">Carregar exemplo</button>
-          <button type="button" id="export-csv-btn" class="btn btn-secondary btn-sm">Exportar CSV</button>
-          <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm">Backup JSON</button>
-          <label for="import-json-input" class="btn btn-secondary btn-sm import-label">
-            Importar JSON
-            <input type="file" id="import-json-input" accept="application/json,.json" class="visually-hidden">
-          </label>
-          <button type="button" id="clear-data-btn" class="btn btn-danger-outline btn-sm">Limpar tudo</button>
         </div>
       </div>
 

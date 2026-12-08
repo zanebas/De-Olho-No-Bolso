@@ -58,6 +58,9 @@ const prevMonthBtn = document.getElementById('prev-month-btn');
 const nextMonthBtn = document.getElementById('next-month-btn');
 const currentMonthLabel = document.getElementById('current-month-label');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
+const themeLabel = document.getElementById('theme-label');
+const appMenuBtn = document.getElementById('app-menu-btn');
+const appMenu = document.getElementById('app-menu');
 
 const kpiBalance = document.getElementById('kpi-balance');
 const balanceBadge = document.getElementById('balance-badge');
@@ -213,11 +216,52 @@ function initTheme() {
       // Ignore storage errors.
     }
     meta.content = target === system ? 'light dark' : target;
+    updateThemeLabel();
+    closeAppMenu();
     announce(`Tema alterado para ${target === 'dark' ? 'escuro' : 'claro'}.`);
   });
 
+  const updateThemeLabel = () => {
+    let stored = null;
+    try {
+      stored = localStorage.getItem(THEME_KEY);
+    } catch {
+      stored = null;
+    }
+    const current = stored === 'light' || stored === 'dark' ? stored : getSystemScheme();
+    themeLabel.textContent = current === 'dark' ? 'Tema: Escuro (mudar)' : 'Tema: Claro (mudar)';
+  };
+
+  updateThemeLabel();
   window.addEventListener('storage', (e) => {
-    if (e.key === THEME_KEY) applyThemeMeta();
+    if (e.key === THEME_KEY) {
+      applyThemeMeta();
+      updateThemeLabel();
+    }
+  });
+}
+
+function closeAppMenu() {
+  if (appMenu && typeof appMenu.hidePopover === 'function' && appMenu.matches(':popover-open')) {
+    appMenu.hidePopover();
+  }
+}
+
+function setupAppMenu() {
+  if (!appMenu || !appMenuBtn) return;
+
+  appMenu.addEventListener('toggle', (e) => {
+    if (e.newState !== 'open') return;
+    const rect = appMenuBtn.getBoundingClientRect();
+    const top = rect.bottom + 8;
+    const right = Math.max(12, window.innerWidth - rect.right);
+    appMenu.style.insetBlockStart = `${top}px`;
+    appMenu.style.insetInlineEnd = `${right}px`;
+  });
+
+  document.getElementById('menu-budget-btn')?.addEventListener('click', () => {
+    closeAppMenu();
+    openBudgetDialog();
   });
 }
 
@@ -735,16 +779,24 @@ function exportCSV() {
 // Event Listeners
 document.getElementById('new-transaction-btn').addEventListener('click', () => openTxDialog());
 document.getElementById('empty-add-btn').addEventListener('click', () => openTxDialog());
-document.getElementById('load-demo-btn').addEventListener('click', loadDemoData);
+document.getElementById('load-demo-btn').addEventListener('click', () => {
+  closeAppMenu();
+  loadDemoData();
+});
 document.getElementById('empty-demo-btn').addEventListener('click', loadDemoData);
-document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+document.getElementById('export-csv-btn').addEventListener('click', () => {
+  closeAppMenu();
+  exportCSV();
+});
 
 document.getElementById('export-json-btn').addEventListener('click', () => {
+  closeAppMenu();
   downloadFile(JSON.stringify(state, null, 2), `financas-backup-${getTodayISO()}.json`, 'application/json');
   announce('Backup JSON exportado.');
 });
 
 document.getElementById('import-json-input').addEventListener('change', async (e) => {
+  closeAppMenu();
   const file = e.target.files?.[0];
   e.target.value = '';
   if (!file) return;
@@ -774,6 +826,7 @@ document.getElementById('import-json-input').addEventListener('change', async (e
 });
 
 document.getElementById('clear-data-btn').addEventListener('click', async () => {
+  closeAppMenu();
   if (state.transactions.length === 0 && state.monthlyBudgetCents === 0) {
     announce('Não há dados para limpar.');
     return;
@@ -823,13 +876,15 @@ txForm.elements.type.forEach((radio) => {
 txCancelBtn.addEventListener('click', () => txDialog.close('cancel'));
 budgetCancelBtn.addEventListener('click', () => budgetDialog.close('cancel'));
 
-document.getElementById('edit-budget-btn').addEventListener('click', () => {
+function openBudgetDialog() {
   document.getElementById('budget-err').textContent = '';
   budgetAmountInput.removeAttribute('aria-invalid');
   budgetAmountInput.value =
     state.monthlyBudgetCents > 0 ? (state.monthlyBudgetCents / 100).toFixed(2).replace('.', ',') : '';
   budgetDialog.showModal();
-});
+}
+
+document.getElementById('edit-budget-btn').addEventListener('click', openBudgetDialog);
 
 budgetForm.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -924,6 +979,7 @@ txForm.addEventListener('submit', (e) => {
 
 // Initialize
 initTheme();
+setupAppMenu();
 setupDialogLightDismissFallback();
 populateCategoryFilter();
 render();

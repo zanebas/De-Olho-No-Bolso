@@ -206,8 +206,8 @@ body {
 }
 
 .btn-icon {
-  min-inline-size: 40px;
-  min-block-size: 40px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
   padding: 0.25rem;
   background: transparent;
   color: var(--text-primary);
@@ -216,6 +216,80 @@ body {
 
 .btn-icon:hover {
   background: var(--bg-hover);
+}
+
+/* Dropdown Popover Menu */
+.dropdown-menu {
+  margin: 0;
+  padding: 0.5rem;
+  min-inline-size: 245px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  position: fixed;
+  inset: auto;
+}
+
+.dropdown-menu:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.menu-section-label {
+  padding: 0.35rem 0.65rem 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  inline-size: 100%;
+  min-block-size: 42px;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.menu-item:hover {
+  background: var(--bg-subtle);
+}
+
+.menu-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.menu-item-danger {
+  color: var(--expense);
+}
+
+.menu-item-danger:hover {
+  background: var(--expense-bg);
+}
+
+.menu-divider {
+  border: 0;
+  border-block-start: 1px solid var(--border-subtle);
+  margin: 0.35rem 0;
 }
 
 .btn-primary {
