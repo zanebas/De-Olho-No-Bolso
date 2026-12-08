@@ -8,7 +8,7 @@ Miniapp web gratuito, responsivo e sem dependências para controle financeiro pe
 
 ## Sobre o Projeto
 
-O **De Olho no Bolso** ajuda a acompanhar entradas, saídas, distribuição de gastos por categoria e meta mensal de forma simples e privada. Todos os dados são salvos localmente no navegador (`localStorage`), sem necessidade de servidor ou cadastro.
+O **De Olho no Bolso** ajuda a acompanhar entradas, saídas, distribuição de gastos por categoria e meta mensal de forma simples e privada.
 
 ## Funcionalidades
 
