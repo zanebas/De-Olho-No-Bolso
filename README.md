@@ -1,4 +1,4 @@
-# FinançasFácil — Miniapp de Gestão Financeira Pessoal
+# De Olho no Bolso — Miniapp de Gestão Financeira Pessoal
 
 Miniapp web gratuito de gestão financeira pessoal desenvolvido com o **Google Antigravity**, incluindo **Regra personalizada** e **Skill personalizada** no projeto.
 

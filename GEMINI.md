@@ -1,4 +1,4 @@
-# Regras do Projeto — Miniapp de Gestão Financeira (FinançasFácil)
+# Regras do Projeto — Miniapp de Gestão Financeira (De Olho no Bolso)
 
 Estas regras orientam o Google Antigravity ao desenvolver e manter este miniapp web de gestão financeira pessoal.
 

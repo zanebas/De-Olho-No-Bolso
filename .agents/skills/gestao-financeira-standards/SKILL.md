@@ -2,11 +2,11 @@
 name: gestao-financeira-standards
 description: >-
   Use this skill when adding features, categories, reports, or modifying transaction
-  logic in the FinançasFácil financial management miniapp. Ensures BRL currency
+  logic in the De Olho no Bolso financial management miniapp. Ensures BRL currency
   precision, safe DOM rendering, accessibility, and static deployment readiness.
 ---
 
-# FinançasFácil — Skill de Desenvolvimento Financeiro
+# De Olho no Bolso — Skill de Desenvolvimento Financeiro
 
 Esta skill define o fluxo padrão para evoluir ou auditar o miniapp de gestão financeira.
 
