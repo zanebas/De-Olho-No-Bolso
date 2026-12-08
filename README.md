@@ -24,33 +24,12 @@ O **De Olho no Bolso** ajuda a acompanhar entradas, saídas, distribuição de g
 - **Tema Claro / Escuro / Sistema**: Segue a preferência do sistema operacional com alternância manual no menu superior sem flash de tema (FOUC).
 - **Acessibilidade**: Elementos semânticos, `<dialog>` e `popover` nativos, navegação por teclado e suporte a leitores de tela.
 
-## Customizações do Google Antigravity
-
-Este repositório inclui customizações nativas do Google Antigravity para padronizar o desenvolvimento:
-
-- **Regra personalizada ([`GEMINI.md`](./GEMINI.md))**: Carregada automaticamente no projeto, garantindo interface em `pt-BR`, formatação monetária em Real (`BRL`), arquitetura estática zero-dependências, acessibilidade (WCAG AA) e renderização segura contra XSS.
-- **Skill personalizada ([`.agents/skills/gestao-financeira-standards/SKILL.md`](./.agents/skills/gestao-financeira-standards/SKILL.md))**: Define o fluxo padrão para adicionar categorias, relatórios e regras de negócio com cálculos em centavos inteiros e checklist de validação antes do deploy.
-
 ## Tecnologias Utilizadas
 
 - **HTML5** semântico (`<header>`, `<main>`, `<search>`, `<table>`, `<dialog>`, `popover`)
 - **CSS3** moderno (`color-scheme: light dark`, `light-dark()`, `@container` queries, variáveis CSS)
 - **JavaScript (ES Modules)** puro, zero dependências externas
 - **GitHub Pages** para hospedagem estática gratuita
-
-## Estrutura do Projeto
-
-```text
-├── .agents/
-│   └── skills/
-│       └── gestao-financeira-standards/
-│           └── SKILL.md
-├── GEMINI.md
-├── README.md
-├── index.html
-├── styles.css
-└── app.js
-```
 
 ## Como Executar Localmente
 
@@ -65,8 +44,3 @@ Este repositório inclui customizações nativas do Google Antigravity para padr
    ```
 3. Abra `http://localhost:8080` no navegador.
 
-## Publicação Gratuita (GitHub Pages)
-
-1. Suba o código para a branch `main` do seu repositório público no GitHub.
-2. Acesse **Settings → Pages**.
-3. Em **Branch**, selecione `main` e `/ (root)`, depois clique em **Save**.
